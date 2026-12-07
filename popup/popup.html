@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkedIn Job Snapshot Pro</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app" data-state="idle">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">JS</span>
+          <div>
+            <h1 class="brand-title">Job Snapshot Pro</h1>
+            <p class="brand-sub">v3.0 · Local Intelligence</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <button
+            id="btn-refresh"
+            type="button"
+            class="icon-btn"
+            title="Re-scan page (R)"
+            aria-label="Re-scan job posting"
+          >
+            ↻
+          </button>
+          <div class="status-pill" role="status" aria-live="polite">
+            <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="status-label" class="status-label">Idle</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="main" id="main-region" aria-busy="false">
+        <section id="view-extracting" class="panel panel-extracting" hidden aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="extracting-text">Scanning & auditing job posting…</p>
+        </section>
+
+        <section id="view-preview" class="panel panel-preview" hidden>
+          <article class="preview-card" aria-label="Extracted job snapshot preview">
+            <div class="meta-header">
+              <div class="meta-top-row">
+                <p id="preview-company" class="preview-company"></p>
+                <div class="meta-top-actions">
+                  <span id="clarity-badge" class="clarity-badge"></span>
+                  <button
+                    id="btn-edit-meta"
+                    type="button"
+                    class="link-btn"
+                    aria-expanded="false"
+                    aria-controls="edit-meta-panel"
+                  >
+                    Edit
+                  </button>
+                </div>
+              </div>
+              <h2 id="preview-role" class="preview-role"></h2>
+              <p id="diff-banner" class="diff-banner" hidden></p>
+
+              <div id="edit-meta-panel" class="edit-meta-panel" hidden>
+                <label class="field-label">
+                  <span>Company</span>
+                  <input id="input-company" type="text" class="field-input" autocomplete="off" />
+                </label>
+                <label class="field-label">
+                  <span>Role Title</span>
+                  <input id="input-role" type="text" class="field-input" autocomplete="off" />
+                </label>
+              </div>
+
+              <div id="meta-chips" class="meta-chips" aria-label="Job metadata"></div>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Snapshot views">
+              <button id="tab-preview" type="button" role="tab" class="tab-btn" aria-selected="true" aria-controls="tabpanel-preview">
+                Preview
+              </button>
+              <button id="tab-intel" type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="tabpanel-intel">
+                Intel
+              </button>
+              <button id="tab-markdown" type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="tabpanel-markdown">
+                Raw .md
+              </button>
+              <button id="tab-vault" type="button" role="tab" class="tab-btn" aria-selected="false" aria-controls="tabpanel-vault">
+                Vault
+              </button>
+            </div>
+
+            <!-- Tab 1: Description Preview -->
+            <div id="tabpanel-preview" role="tabpanel" aria-labelledby="tab-preview" class="description-wrapper">
+              <pre id="preview-description" class="preview-description" tabindex="0" aria-label="Job description preview"></pre>
+              <div class="fade-overlay" aria-hidden="true"></div>
+            </div>
+
+            <!-- Tab 2: Local Intelligence (Flags, Skills, Prep) -->
+            <div id="tabpanel-intel" role="tabpanel" aria-labelledby="tab-intel" class="intel-panel" hidden>
+              <div class="stats-row">
+                <span id="stat-words" class="stat-pill"></span>
+                <span id="stat-tier" class="stat-pill"></span>
+                <span id="stat-ai" class="stat-pill"></span>
+              </div>
+              <div class="intel-section">
+                <h3 class="intel-heading">Clarity & Risk Audit</h3>
+                <ul id="flags-list" class="intel-list"></ul>
+              </div>
+              <div class="intel-section">
+                <h3 class="intel-heading">Detected Skills</h3>
+                <div id="signals-list" class="signals-list"></div>
+              </div>
+              <div class="intel-section">
+                <h3 class="intel-heading">Interview Prep Prompts</h3>
+                <ul id="prep-list" class="intel-list"></ul>
+              </div>
+            </div>
+
+            <!-- Tab 3: Raw Markdown -->
+            <div id="tabpanel-markdown" role="tabpanel" aria-labelledby="tab-markdown" class="description-wrapper" hidden>
+              <pre id="preview-markdown" class="preview-description preview-raw-md" tabindex="0" aria-label="Raw Markdown preview"></pre>
+              <div class="fade-overlay" aria-hidden="true"></div>
+            </div>
+
+            <!-- Tab 4: Local Vault & Multi-Job Skill Graph -->
+            <div id="tabpanel-vault" role="tabpanel" aria-labelledby="tab-vault" class="vault-panel" hidden>
+              <div class="vault-toolbar">
+                <span id="vault-count" class="stat-pill">0 saved</span>
+                <div class="vault-export-btns">
+                  <button id="btn-export-csv" type="button" class="mini-btn" title="Export saved jobs to CSV">CSV</button>
+                  <button id="btn-export-nlm" type="button" class="mini-btn" title="Export NotebookLM Study Pack">NotebookLM .md</button>
+                </div>
+              </div>
+              <div id="skill-graph" class="skill-graph" aria-label="Cross-job skill demand graph"></div>
+              <ul id="vault-list" class="vault-list" aria-label="Saved jobs"></ul>
+            </div>
+          </article>
+
+          <div class="export-toggles" role="group" aria-label="Export options">
+            <label class="toggle-item">
+              <input id="toggle-yaml" type="checkbox" />
+              <span>Obsidian YAML</span>
+            </label>
+            <label class="toggle-item">
+              <input id="toggle-prep" type="checkbox" checked />
+              <span>Include Prep Dossier</span>
+            </label>
+          </div>
+
+          <div class="actions" role="group" aria-label="Primary export actions">
+            <button id="btn-download-md" type="button" class="btn btn-secondary" disabled title="Shortcut: M">
+              Download .md
+            </button>
+            <button id="btn-download-docx" type="button" class="btn btn-primary" disabled title="Shortcut: D">
+              Download .docx
+            </button>
+          </div>
+
+          <div class="actions secondary-actions" role="group" aria-label="Secondary actions">
+            <button id="btn-copy-md" type="button" class="btn btn-ghost" disabled title="Shortcut: C">
+              Copy .md
+            </button>
+            <button id="btn-save-vault" type="button" class="btn btn-ghost" disabled title="Shortcut: S">
+              Save to Vault
+            </button>
+          </div>
+        </section>
+
+        <section id="view-error" class="panel panel-error" hidden role="alert" aria-live="assertive">
+          <p id="error-message" class="error-message">
+            Could not detect a job posting on this page. Ensure you are on a specific LinkedIn job view.
+          </p>
+          <button id="btn-retry" type="button" class="btn btn-secondary btn-full">
+            Retry
+          </button>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span><kbd>M</kbd> .md · <kbd>D</kbd> .docx · <kbd>C</kbd> copy · <kbd>S</kbd> vault · <kbd>R</kbd> rescan</span>
+      </footer>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

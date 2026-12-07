@@ -1,0 +1,17 @@
+{
+  "name": "linkedin-job-snapshot-pro",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first MV3 Chrome Extension for job snapshot capture, red-flag analysis, interview prep dossiers, and multi-job skill-graph analytics.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@jinzhongjia/markdown-docx": "^1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
